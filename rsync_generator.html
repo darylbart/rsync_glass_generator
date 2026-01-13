@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Rsync Builder</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+      :root {
+        --glass-bg: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 255, 255, 0.18);
+        --accent: #7dd3fc;
+        --accent-strong: #38bdf8;
+        --text-main: #f8fafc;
+        --text-soft: #cbd5f5;
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(
+            circle at top left,
+            #0ea5e9,
+            transparent 45%
+          ),
+          radial-gradient(circle at bottom right, #6366f1, transparent 45%),
+          linear-gradient(135deg, #020617, #020617);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-main);
+      }
+
+      .app {
+        width: 100%;
+        max-width: 760px;
+        padding: 32px;
+      }
+
+      .glass {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        backdrop-filter: blur(20px) saturate(140%);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+        padding: 36px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 2.1rem;
+        letter-spacing: -0.02em;
+      }
+
+      .subtitle {
+        margin-top: 10px;
+        color: var(--text-soft);
+        font-size: 1rem;
+      }
+
+      .section {
+        margin-top: 32px;
+      }
+
+      label {
+        font-weight: 600;
+        margin-bottom: 6px;
+        display: block;
+      }
+
+      .helper {
+        font-size: 0.85rem;
+        color: var(--text-soft);
+        margin-bottom: 8px;
+      }
+
+      input {
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--glass-border);
+        background: rgba(2, 6, 23, 0.45);
+        color: var(--text-main);
+        font-size: 0.95rem;
+      }
+
+      input::placeholder {
+        color: rgba(203, 213, 245, 0.4);
+      }
+
+      input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+      }
+
+      .options {
+        display: flex;
+        gap: 24px;
+        margin-top: 24px;
+      }
+
+      .options label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      button {
+        margin-top: 32px;
+        width: 100%;
+        padding: 16px;
+        border-radius: 14px;
+        border: none;
+        background: linear-gradient(
+          135deg,
+          var(--accent),
+          var(--accent-strong)
+        );
+        color: #020617;
+        font-weight: 800;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 30px rgba(56, 189, 248, 0.45);
+      }
+
+      .output {
+        margin-top: 32px;
+        background: rgba(2, 6, 23, 0.55);
+        border-radius: 14px;
+        padding: 18px;
+        border: 1px solid var(--glass-border);
+      }
+
+      .output-label {
+        font-size: 0.85rem;
+        color: var(--text-soft);
+      }
+
+      pre {
+        margin-top: 10px;
+        color: var(--accent);
+        font-size: 0.95rem;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .footer {
+        margin-top: 18px;
+        font-size: 0.8rem;
+        color: var(--text-soft);
+        text-align: center;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <div class="glass">
+        <h1>Let’s Build Your rsync Command</h1>
+        <p class="subtitle">
+          Fill in the details below and we’ll generate a clean, fast, copy-ready
+          command for you.
+        </p>
+
+        <div class="section">
+          <label>Source Folder (Local)</label>
+          <div class="helper">
+            Where the files currently live. Use an absolute path and include a
+            trailing slash if you want only the contents.
+          </div>
+          <input id="source" placeholder="/home/username/Downloads/Videos/" />
+        </div>
+
+        <div class="section">
+          <label>Destination Folder (Remote)</label>
+          <div class="helper">Full destination path on the remote machine.</div>
+          <input id="destination" placeholder="/home/username/storage/media/" />
+        </div>
+
+        <div class="section grid">
+          <div>
+            <label>Remote Username</label>
+            <div class="helper">SSH user on the destination server.</div>
+            <input id="user" placeholder="username" />
+          </div>
+
+          <div>
+            <label>Server IP / Host</label>
+            <div class="helper">LAN IP or hostname.</div>
+            <input id="ip" placeholder="192.168.XXX.XXX" />
+          </div>
+        </div>
+
+        <div class="options">
+          <label>
+            <input type="checkbox" id="progress" checked />
+            Show progress
+          </label>
+          <label>
+            <input type="checkbox" id="wholefile" checked />
+            Optimize for LAN
+          </label>
+        </div>
+
+        <button onclick="generate()">Generate Command</button>
+
+        <div class="output">
+          <div class="output-label">Your rsync command</div>
+          <pre id="result">Waiting for your details…</pre>
+        </div>
+
+        <div class="footer">
+          Tip: <strong>rsync -avP --whole-file</strong> is ideal for local
+          network transfers.
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function generate() {
+        const source = document.getElementById("source").value.trim();
+        const destination = document.getElementById("destination").value.trim();
+        const user = document.getElementById("user").value.trim();
+        const ip = document.getElementById("ip").value.trim();
+        const progress = document.getElementById("progress").checked;
+        const wholefile = document.getElementById("wholefile").checked;
+
+        if (!source || !destination || !user || !ip) {
+          document.getElementById("result").textContent =
+            "Please fill in all fields above 👆";
+          return;
+        }
+
+        let flags = "-av";
+        if (progress) flags += "P";
+        if (wholefile) flags += " --whole-file";
+
+        document.getElementById(
+          "result"
+        ).textContent = `rsync ${flags} ${source} ${user}@${ip}:${destination}`;
+      }
+    </script>
+  </body>
+</html>
